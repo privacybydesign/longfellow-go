@@ -140,7 +140,7 @@ of C++ on a hosted runner.
 
 Ubuntu 24.04 ships Go 1.22; irmago's `go.mod` declares `go 1.27`, which 1.22
 refuses outright rather than degrading. The Dockerfile installs the official
-1.27.0 tarball **as a final layer**, so bumping Go never invalidates the twenty
+1.27.4 tarball **as a final layer**, so bumping Go never invalidates the twenty
 minutes of C++ above it.
 
 ---

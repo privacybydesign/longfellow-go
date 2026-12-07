@@ -72,7 +72,7 @@ ENV LONGFELLOW_INSTALL=/src/longfellow-zk/install
 # version must not invalidate the twenty minutes of C++ above it. Installed from
 # the official tarball rather than by GOTOOLCHAIN=auto, so a build does not
 # depend on go.dev being reachable at run time.
-ARG GO_VERSION=1.27.0
+ARG GO_VERSION=1.27.4
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go.tgz \
