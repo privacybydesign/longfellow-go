@@ -196,7 +196,7 @@ func TestSessionProducesAProofTheReaderCanVerify(t *testing.T) {
 	user := &wallet{selections: []isomdoc.Selection{
 		{DocType: avDocType, Document: document, Signer: holder},
 	}}
-	session := &isomdoc.Session{
+	session := &isomdoc.Responder{
 		Discloser: user,
 		ZkSystems: mdoc.NewZkSystemRepository(prover),
 		Now:       func() time.Time { return time.Now() },
@@ -269,7 +269,7 @@ func TestSessionProvesWhatWasDisclosedNotWhatWasRequested(t *testing.T) {
 	user := &wallet{selections: []isomdoc.Selection{
 		{DocType: avDocType, Document: document, Signer: holder},
 	}}
-	session := &isomdoc.Session{
+	session := &isomdoc.Responder{
 		Discloser: user,
 		ZkSystems: mdoc.NewZkSystemRepository(prover),
 	}
@@ -318,7 +318,7 @@ func TestReaderRefusesAProofUnderAnUnacceptedCircuit(t *testing.T) {
 	user := &wallet{selections: []isomdoc.Selection{
 		{DocType: avDocType, Document: document, Signer: holder},
 	}}
-	session := &isomdoc.Session{
+	session := &isomdoc.Responder{
 		Discloser: user,
 		ZkSystems: mdoc.NewZkSystemRepository(prover),
 	}
@@ -360,7 +360,7 @@ func TestSessionFallsBackWithNoProver(t *testing.T) {
 	user := &wallet{selections: []isomdoc.Selection{
 		{DocType: avDocType, Document: document, Signer: holder},
 	}}
-	session := &isomdoc.Session{Discloser: user} // no ZkSystems at all
+	session := &isomdoc.Responder{Discloser: user} // no ZkSystems at all
 
 	sealed, err := session.Respond(isomdoc.Request{
 		DeviceRequest:  zkDeviceRequest(t, nil, "age_over_18"),
@@ -403,7 +403,7 @@ func circuitHashes(t *testing.T, specs []mdoc.ZkSystemSpec) []string {
 // Build makes the signed request, Open unseals the answer, and Verify applies
 // the trust model, the accepted-circuit set and the proof in the order A.8
 // requires. Driving THAT with the real prover is the whole deployment in one
-// process — TestIssuer mints the credential, isomdoc.Session is the wallet,
+// process — TestIssuer mints the credential, isomdoc.Responder is the wallet,
 // reader.Builder is the verifier — and the only fake left is the user saying
 // yes.
 
@@ -442,7 +442,7 @@ func flowReader(t *testing.T, issuer *mdoc.TestIssuer, specs []mdoc.ZkSystemSpec
 
 // respondTo is the wallet's whole turn: take the reader's request as it would
 // arrive over the DC API, and answer it.
-func respondTo(t *testing.T, session *isomdoc.Session, request *reader.Request) isomdoc.DCAPIEncryptedResponse {
+func respondTo(t *testing.T, session *isomdoc.Responder, request *reader.Request) isomdoc.DCAPIEncryptedResponse {
 	t.Helper()
 
 	sealed, err := session.Respond(isomdoc.Request{
@@ -471,7 +471,7 @@ func TestFullFlowThroughTheRelyingPartyEntryPoints(t *testing.T) {
 	request, err := relyingParty.Build(testOrigin, avDocType, mdoc.DataElements{"age_over_18": false})
 	require.NoError(t, err)
 
-	session := &isomdoc.Session{
+	session := &isomdoc.Responder{
 		Discloser: &wallet{selections: []isomdoc.Selection{
 			{DocType: avDocType, Document: document, Signer: holder},
 		}},
@@ -519,7 +519,7 @@ func TestFullFlowRefusesAForeignIssuer(t *testing.T) {
 	request, err := relyingParty.Build(testOrigin, avDocType, mdoc.DataElements{"age_over_18": false})
 	require.NoError(t, err)
 
-	session := &isomdoc.Session{
+	session := &isomdoc.Responder{
 		Discloser: &wallet{selections: []isomdoc.Selection{
 			{DocType: avDocType, Document: document, Signer: holder},
 		}},
@@ -551,7 +551,7 @@ func TestFullFlowFallsBackPlainThroughTheSameEntryPoints(t *testing.T) {
 
 	// The wallet: no ZkSystems registered, which is the ordinary state of a
 	// build without the native prover.
-	session := &isomdoc.Session{
+	session := &isomdoc.Responder{
 		Discloser: &wallet{selections: []isomdoc.Selection{
 			{DocType: avDocType, Document: document, Signer: holder},
 		}},

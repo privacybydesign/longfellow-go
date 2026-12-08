@@ -163,7 +163,7 @@ revision held, so the profile's v6 circuit is exercised as well as the newest.
 Only `TestProfileWithFileCache` skips, and only when `LONGFELLOW_CACHE` names no
 path that persists between runs.
 
-The session figure is the interesting one: it is a complete `isomdoc.Session`
+The session figure is the interesting one: it is a complete `isomdoc.Responder`
 -- reader authentication, consent, narrowing, deviceAuth, the proof, and HPKE
 sealing -- so proving is most of it and everything else is noise by comparison.
 
@@ -241,7 +241,7 @@ module irmago does not link -- that is the point of the split. A fake returns
 whatever it was told to, so it cannot disagree with the session about attribute
 ordering, circuit selection, or what a prover refuses.
 
-`longfellow/session_test.go` drives `isomdoc.Session` end to end against the
+`longfellow/session_test.go` drives `isomdoc.Responder` end to end against the
 library: the reader offers circuits, the session takes the ZK branch, the native
 library proves, the response is sealed, and the reader opens it and verifies
 through `mdoc.VerifyZkDocument` -- the relying party's own gate, accepted-circuit
@@ -262,7 +262,7 @@ Two cases a fake cannot police:
 
 The flow tests go one step further than the session tests: nothing is
 hand-rolled on either side. `mdoc.TestIssuer` mints the credential,
-`isomdoc.Session` is the wallet, and `eudi/isomdoc/reader.Builder` is the
+`isomdoc.Responder` is the wallet, and `eudi/isomdoc/reader.Builder` is the
 verifier -- `Build` makes the signed request, `Open` unseals the answer, and
 `Verify` applies the trust model, the accepted-circuit set, the timestamp check
 and the proof in the order A.8 requires. Three cases:
@@ -286,7 +286,7 @@ it.
 `longfellow/interop_live_test.go` answers it against **multipaz-verifier-server**
 — Kotlin, its own CBOR, and it rebuilds the session transcript from its own state
 rather than trusting ours. Four parties, no faked joins: `mdoc.TestIssuer` issues,
-`isomdoc.Session` is the wallet, this module proves, and their server checks.
+`isomdoc.Responder` is the wallet, this module proves, and their server checks.
 Their reply:
 
 ```
