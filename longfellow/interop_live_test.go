@@ -31,7 +31,7 @@ import (
 // process:
 //
 //	issuer    mdoc.NewTestIssuer mints an eu.europa.ec.av.1 credential
-//	wallet    isomdoc.Session answers it, taking the ZK branch
+//	wallet    isomdoc.Responder answers it, taking the ZK branch
 //	prover    the native longfellow library builds the proof
 //	verifier  multipaz-verifier-server asked for it, and checks it
 //
@@ -294,7 +294,7 @@ func TestLiveZkRoundTripAgainstMultipazVerifier(t *testing.T) {
 	require.NoError(t, err)
 
 	user := &unauthenticatedWallet{t: t, credential: credential, signer: holder}
-	session := &isomdoc.Session{
+	session := &isomdoc.Responder{
 		Discloser: user,
 		ZkSystems: mdoc.NewZkSystemRepository(prover),
 	}
